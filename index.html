@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thumbnail Slider</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: Arial,sans-serif; }
+  body { background-color: #a9e7fe; }
+
+  .slider-container {
+    max-width: 900px;
+    margin: 50px auto;
+  }
+
+  .slider {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .slides {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+  }
+
+  .slide {
+    min-width: 100%;
+    height: 500px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background-size: cover;
+    background-position: center;
+    color: white;
+  }
+
+  .slide::before {
+    content:"";
+    position:absolute; top:0; left:0;
+    width:100%; height:100%;
+    background-color: rgba(0,0,0,0.3);
+    z-index:1;
+  }
+
+  .slide h1, .slide p, .slide .image-boxes, .slide .call-btn {
+    position: relative; z-index:2;
+  }
+
+  .slide h1 { font-size:48px; margin-bottom:15px; text-shadow:2px 2px 5px rgba(0,0,0,0.4);}
+  .slide p { font-size:22px; margin-bottom:20px; text-shadow:1px 1px 4px rgba(0,0,0,0.4); }
+
+  .image-boxes { display:flex; gap:15px; }
+  .image-boxes img { width:100px; height:100px; object-fit:cover; border-radius:10px; border:2px solid #fff; }
+
+  .call-btn { padding:15px 30px; border:none; border-radius:5px;
+    font-size:18px; font-weight:bold; cursor:pointer; background-color:#fff; color:#a9e7fe; transition:0.3s;}
+  .call-btn:hover { background-color:#f0f0f0; }
+
+  .prev, .next {
+    position:absolute; top:50%; transform:translateY(-50%);
+    background-color: rgba(0,0,0,0.5); color:white; font-size:24px;
+    padding:10px 15px; border-radius:50%; cursor:pointer; z-index:3;
+  }
+  .prev { left:20px; } .next { right:20px; }
+
+  /* Thumbnail section */
+  .thumbnails {
+    display:flex;
+    justify-content:center;
+    margin-top:15px;
+    gap:10px;
+  }
+  .thumbnail {
+    width:100px;
+    height:60px;
+    background-size: cover;
+    background-position: center;
+    border: 2px solid #fff;
+    border-radius:5px;
+    cursor:pointer;
+    opacity:0.6;
+    transition: all 0.3s;
+  }
+  .thumbnail.active {
+    opacity:1;
+    border: 3px solid #007BFF;
+  }
+
+  @media(max-width:768px){
+    .slide h1 { font-size:32px; }
+    .slide p { font-size:18px; }
+    .image-boxes img { width:80px; height:80px; }
+    .thumbnail { width:70px; height:50px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="slider-container">
+
+  <div class="slider">
+    <div class="slides">
+      <!-- Slide 1 -->
+      <div class="slide" style="background-image:url('DSC00827.JPG');">
+        <h1>يك تأمين التعاونية؟</h1>
+        <p>هلاً بك في عيادات سابا</p>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="slide" style="background-image:url('clinics6.png');">
+        <h1>عاية فورية في كل التخصصات.. بدون موافقات مسبقة!</h1>
+        <p>حصل على خدماتنا المتكاملة بمجرد إبراز بطاقتك</p>
+        <div class="image-boxes">
+          <img src="dental.jpg" alt="Image 1">
+          <img src="dermatology.jpg" alt="Image 2">
+          <img src="reception.jpg" alt="Image 3">
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="slide" style="background-image:url('slider3.JPG');">
+        <h1>جربتك أصبحت أسهل</h1>
+        <p>حجز موعدك الآن. 920008470</p>
+        <button class="call-btn">حجز الآن</button>
+      </div>
+    </div>
+
+    <div class="prev">&#10094;</div>
+    <div class="next">&#10095;</div>
+  </div>
+
+  <!-- Thumbnails -->
+  <div class="thumbnails">
+    <div class="thumbnail active" style="background-image:url('DSC00827.JPG');" data-index="0"></div>
+    <div class="thumbnail" style="background-image:url('clinics6.png');" data-index="1"></div>
+    <div class="thumbnail" style="background-image:url('slider3.JPG');" data-index="2"></div>
+  </div>
+
+</div>
+
+<script>
+  const slides = document.querySelector('.slides');
+  const slideCount = document.querySelectorAll('.slide').length;
+  const thumbnails = document.querySelectorAll('.thumbnail');
+  let currentIndex = 0;
+  let slideInterval;
+
+  function showSlide(index){
+    if(index < 0) index = slideCount-1;
+    if(index >= slideCount) index = 0;
+    slides.style.transform = `translateX(-${index*100}%)`;
+    currentIndex = index;
+    thumbnails.forEach(t => t.classList.remove('active'));
+    thumbnails[currentIndex].classList.add('active');
+  }
+
+  function startInterval() {
+    slideInterval = setInterval(()=> showSlide(currentIndex+1), 5000);
+  }
+
+  function resetInterval(){
+    clearInterval(slideInterval);
+    startInterval();
+  }
+
+  document.querySelector('.prev').addEventListener('click', ()=>{
+    showSlide(currentIndex-1);
+    resetInterval();
+  });
+
+  document.querySelector('.next').addEventListener('click', ()=>{
+    showSlide(currentIndex+1);
+    resetInterval();
+  });
+
+  thumbnails.forEach(t=>{
+    t.addEventListener('click', ()=>{
+      showSlide(parseInt(t.dataset.index));
+      resetInterval();
+    });
+  });
+
+  // Initialize
+  showSlide(currentIndex);
+  startInterval();
+</script>
+
+</body>
+</html>
